@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FOCUS SWITCH - 今日の気分・集中スイッチメーカー</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM"
+      crossorigin="anonymous"
+    />
+    <style>
+      :root {
+        --bg-base: #fff9fb;
+        --panel-bg: #ffffff;
+        --panel-sub: #fff5f8;
+        --pink-border: #f9a8d4;
+        --pink-border-strong: #f472b6;
+        --pink-accent: #ec4899;
+        --pink-accent-hover: #db2777;
+        --pink-soft: #fce7f3;
+        --text-main: #1f2937;
+        --text-muted: #6b7280;
+      }
+
+      body.switch-body {
+        min-height: 100vh;
+        background-color: var(--bg-base);
+        color: var(--text-main);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      }
+
+      .top-navbar {
+        background-color: #ffffff;
+        border-bottom: 2px solid var(--pink-border);
+      }
+
+      .brand-tag {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        background-color: var(--pink-soft);
+        color: var(--pink-accent);
+        border: 1px solid var(--pink-border);
+        font-weight: 700;
+      }
+
+      .main-panel {
+        background-color: var(--panel-bg);
+        border: 2px solid var(--pink-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(244, 114, 182, 0.1);
+      }
+
+      .custom-label {
+        color: #374151;
+        font-size: 0.88rem;
+      }
+
+      .custom-control {
+        background-color: #ffffff !important;
+        border: 1.5px solid var(--pink-border) !important;
+        color: var(--text-main) !important;
+        border-radius: 10px;
+      }
+
+      .custom-control:focus {
+        border-color: var(--pink-accent) !important;
+        box-shadow: 0 0 0 0.2rem rgba(236, 72, 153, 0.16) !important;
+      }
+
+      .custom-control::placeholder {
+        color: #9ca3af;
+      }
+
+      .btn-pink {
+        background-color: var(--pink-accent);
+        border: none;
+        color: #ffffff;
+        font-weight: 700;
+        border-radius: 10px;
+        transition: background-color 0.15s ease, transform 0.1s ease;
+      }
+
+      .btn-pink:hover {
+        background-color: var(--pink-accent-hover);
+        color: #ffffff;
+        transform: translateY(-1px);
+      }
+
+      .btn-pink-outline {
+        background-color: #ffffff;
+        border: 1.5px solid var(--pink-border-strong);
+        color: var(--pink-accent);
+        font-weight: 700;
+        border-radius: 10px;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .btn-pink-outline:hover {
+        background-color: var(--pink-soft);
+        border-color: var(--pink-accent);
+        color: var(--pink-accent-hover);
+      }
+
+      .suggestion-card {
+        background-color: #ffffff;
+        border: 2px solid var(--pink-border-strong);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 26px rgba(244, 114, 182, 0.14);
+      }
+
+      .suggestion-header {
+        background-color: var(--pink-soft);
+        border-bottom: 1.5px solid var(--pink-border);
+        padding: 0.9rem 1.3rem;
+        color: var(--pink-accent-hover);
+        font-weight: 700;
+      }
+
+      .suggestion-box {
+        background-color: var(--panel-sub);
+        border: 1px solid var(--pink-border);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+      }
+
+      .item-caption {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--pink-accent);
+        letter-spacing: 0.04em;
+        margin-bottom: 0.25rem;
+      }
+
+      .timer-display {
+        font-variant-numeric: tabular-nums;
+        font-size: 2.65rem;
+        font-weight: 800;
+        color: var(--pink-accent);
+        letter-spacing: 0.04em;
+        line-height: 1.1;
+      }
+
+      .timer-finish-msg {
+        margin-top: 0.75rem;
+        padding: 0.75rem 1rem;
+        background-color: var(--pink-soft);
+        border: 1.5px solid var(--pink-border-strong);
+        border-radius: 10px;
+        color: var(--pink-accent-hover);
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .log-item {
+        background-color: #ffffff;
+        border: 1.5px solid var(--pink-border);
+        border-left: 5px solid var(--pink-accent);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+      }
+
+      .log-meta {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .empty-log {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        text-align: center;
+        padding: 1.2rem;
+        background-color: var(--panel-sub);
+        border: 1.5px dashed var(--pink-border);
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body class="switch-body">
+    <header>
+      <nav class="navbar top-navbar py-3">
+        <div class="container d-flex justify-content-between align-items-center">
+          <span class="navbar-brand fw-bold mb-0" style="color: var(--pink-accent);">
+            FOCUS SWITCH <span class="text-secondary fw-normal fs-6 ms-1">今日の気分・集中スイッチメーカー</span>
+          </span>
+          <span class="brand-tag d-none d-sm-inline-block">STUDY &amp; WORK</span>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8">
+          <section class="main-panel p-4 p-sm-5 mb-4">
+            <h1 class="h3 fw-bold mb-2" style="color: var(--text-main);">今の気分に合わせて集中スイッチを入れる</h1>
+            <p class="mb-4" style="color: var(--text-muted);">
+              気分・時間・お供のドリンクを選ぶと、まふまふの楽曲ピックアップと集中プランを提案します。
+            </p>
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-md-4">
+                <label for="mood-select" class="form-label custom-label fw-semibold">今の気分</label>
+                <select id="mood-select" class="form-select custom-control">
+                  <option value="tired">ちょっと眠い・だるい</option>
+                  <option value="scattered">気が散りやすい</option>
+                  <option value="motivated">やる気はある・勢いに乗りたい</option>
+                  <option value="anxious">不安・モヤモヤしている</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="duration-select" class="form-label custom-label fw-semibold">集中したい時間</label>
+                <select id="duration-select" class="form-select custom-control">
+                  <option value="15">15分（サクッと着手）</option>
+                  <option value="30" selected>30分（1セッション）</option>
+                  <option value="60">60分（しっかり没頭）</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="drink-select" class="form-label custom-label fw-semibold">お供のドリンク</label>
+                <select id="drink-select" class="form-select custom-control">
+                  <option value="コーヒー">コーヒー</option>
+                  <option value="ミルクティー">ミルクティー</option>
+                  <option value="炭酸">炭酸</option>
+                  <option value="緑茶">緑茶</option>
+                  <option value="水・白湯">水・白湯</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="memo-input" class="form-label custom-label fw-semibold">
+                今日やるタスク・ひとことメモ
+              </label>
+              <input
+                type="text"
+                id="memo-input"
+                class="form-control custom-control"
+                placeholder="例：レポートの構成をまとめる（Enterでも記録できます）"
+                maxlength="60"
+              />
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="generate-btn" class="btn btn-pink btn-lg px-4">
+                スイッチを入れる
+              </button>
+              <button type="button" id="save-log-btn" class="btn btn-pink-outline btn-lg px-4">
+                記録を残す
+              </button>
+            </div>
+          </section>
+
+          <section id="suggestion-area" class="mb-4"></section>
+
+          <section class="main-panel p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div>
+                <div class="item-caption">TIMER（ミュート）</div>
+                <div id="timer-display" class="timer-display">30:00</div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="start-timer-btn" class="btn btn-pink px-3">
+                  スタート
+                </button>
+                <button type="button" id="pause-timer-btn" class="btn btn-pink-outline px-3">
+                  一時停止
+                </button>
+                <button type="button" id="reset-timer-btn" class="btn btn-pink-outline px-3">
+                  リセット
+                </button>
+              </div>
+            </div>
+            <div id="timer-finish-area"></div>
+          </section>
+
+          <section class="main-panel p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <div class="item-caption">MEMO &amp; LOG</div>
+                <h2 class="h5 fw-bold mb-0" style="color: var(--text-main);">今日の記録・メモ</h2>
+              </div>
+              <button type="button" id="clear-logs-btn" class="btn btn-sm btn-pink-outline">
+                すべて削除
+              </button>
+            </div>
+            <div id="log-list" class="d-flex flex-column gap-2">
+              <div class="empty-log">まだ記録がありません。タスクを入力して「記録を残す」を押してみよう！</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      'use strict';
+
+      const moodSelect = document.getElementById('mood-select');
+      const durationSelect = document.getElementById('duration-select');
+      const drinkSelect = document.getElementById('drink-select');
+      const memoInput = document.getElementById('memo-input');
+      const generateButton = document.getElementById('generate-btn');
+      const saveLogButton = document.getElementById('save-log-btn');
+      const clearLogsButton = document.getElementById('clear-logs-btn');
+      const suggestionArea = document.getElementById('suggestion-area');
+      const logList = document.getElementById('log-list');
+
+      const timerDisplay = document.getElementById('timer-display');
+      const timerFinishArea = document.getElementById('timer-finish-area');
+      const startTimerButton = document.getElementById('start-timer-btn');
+      const pauseTimerButton = document.getElementById('pause-timer-btn');
+      const resetTimerButton = document.getElementById('reset-timer-btn');
+
+      const moodPresets = {
+        tired: {
+          label: 'ちょっと眠い・だるい',
+          songs: [
+            '『ベルセルク』 / まふまふ',
+            '『輪廻転生』 / まふまふ',
+            '『立ち入り禁止』 / まふまふ'
+          ],
+          message: '無理せずまずは5分だけぽちっと着手してみよう〜。眠気もふわっと吹き飛ぶはず(ง •̀_•́)ง'
+        },
+        scattered: {
+          label: '気が散りやすい',
+          songs: [
+            '『夢のまた夢』 / まふまふ',
+            '『夜空のクレヨン』 / まふまふ',
+            '『水彩銀河のクロニクル』 / まふまふ'
+          ],
+          message: 'スマホはそっと遠くに置いて、いま目の前のこれだけにぎゅっと集中しちゃおう( ･ㅂ･)و ̑̑'
+        },
+        motivated: {
+          label: 'やる気はある・勢いに乗りたい',
+          songs: [
+            '『罰ゲーム』 / まふまふ',
+            '『女の子になりたい』 / まふまふ',
+            '『忍びのすゝめ』 / まふまふ'
+          ],
+          message: '今の勢い最高！一番進めたい作業をここで一気に片づけちゃお〜(*˙˘˙*)ஐ'
+        },
+        anxious: {
+          label: '不安・モヤモヤしている',
+          songs: [
+            '『悔やむと書いてミライ』 / まふまふ',
+            '『携帯恋話』 / まふまふ',
+            '『命に嫌われている。（cover）』 / まふまふ'
+          ],
+          message: 'モヤモヤは少しずつで大丈夫。小さな「できた！」をひとつずつ増やしていこうね( ´͈ ᵕ `͈ )♡'
+        }
+      };
+
+      const drinkTips = {
+        'コーヒー': '香りとカフェインで頭をシャキッと切り替えよう。',
+        'ミルクティー': 'ほどよい甘さと温かさでリラックスしながら進めよう。',
+        '炭酸': 'シュワッとした刺激で気分をリフレッシュして集中！',
+        '緑茶': '後味すっきりで長時間の作業でもペースを保ちやすい。',
+        '水・白湯': 'こまめな水分補給で集中力をキープしよう。'
+      };
+
+      let remainingSeconds = Number(durationSelect.value) * 60;
+      let timerId = null;
+
+      function formatSeconds(totalSeconds) {
+        const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+        const secs = String(totalSeconds % 60).padStart(2, '0');
+        return `${mins}:${secs}`;
+      }
+
+      function updateTimerDisplay() {
+        timerDisplay.textContent = formatSeconds(remainingSeconds);
+      }
+
+      function clearFinishMessage() {
+        timerFinishArea.textContent = '';
+      }
+
+      function showFinishMessage() {
+        clearFinishMessage();
+        const msg = document.createElement('div');
+        msg.setAttribute('class', 'timer-finish-msg');
+        msg.textContent = 'お疲れさまでした！しっかり集中できたね、ちょっと一息つこ〜( *ˊᵕˋ)✩‧₊';
+        timerFinishArea.appendChild(msg);
+      }
+
+      function resetTimerToSelectedDuration() {
+        clearInterval(timerId);
+        timerId = null;
+        remainingSeconds = Number(durationSelect.value) * 60;
+        clearFinishMessage();
+        updateTimerDisplay();
+      }
+
+      function buildSuggestion() {
+        const moodKey = moodSelect.value;
+        const duration = Number(durationSelect.value);
+        const drink = drinkSelect.value;
+        const preset = moodPresets[moodKey];
+        const memo = memoInput.value.trim();
+
+        const randomIndex = Math.floor(Math.random() * preset.songs.length);
+        const pickedSong = preset.songs[randomIndex];
+
+        const pacingTip =
+          duration === 15
+            ? '15分だけ集中して、終わったら一度背伸びしよう。'
+            : duration === 30
+            ? '30分間は通知を切って、区切りのいいところまで進めよう。'
+            : '60分の長丁場なので、途中でドリンクを飲みながらペースを保とう。';
+
+        return {
+          moodLabel: preset.label,
+          duration,
+          song: pickedSong,
+          drink,
+          drinkTip: drinkTips[drink],
+          message: `${preset.message} ${pacingTip}`,
+          memo
+        };
+      }
+
+      function createSuggestionRow(captionText, valueText) {
+        const box = document.createElement('div');
+        box.setAttribute('class', 'suggestion-box');
+
+        const caption = document.createElement('div');
+        caption.setAttribute('class', 'item-caption');
+        caption.textContent = captionText;
+
+        const value = document.createElement('div');
+        value.setAttribute('class', 'fw-medium');
+        value.style.color = '#1f2937';
+        value.textContent = valueText;
+
+        box.appendChild(caption);
+        box.appendChild(value);
+        return box;
+      }
+
+      function renderSuggestion() {
+        const suggestion = buildSuggestion();
+        suggestionArea.textContent = '';
+
+        const card = document.createElement('div');
+        card.setAttribute('class', 'suggestion-card');
+
+        const header = document.createElement('div');
+        header.setAttribute('class', 'suggestion-header');
+        header.textContent = `${suggestion.duration}分集中プラン（${suggestion.moodLabel}）`;
+
+        const body = document.createElement('div');
+        body.setAttribute('class', 'p-4 d-flex flex-column gap-2');
+
+        body.appendChild(createSuggestionRow('おすすめBGM（まふまふピックアップ）', suggestion.song));
+        body.appendChild(
+          createSuggestionRow('お供のドリンク', `${suggestion.drink} — ${suggestion.drinkTip}`)
+        );
+        body.appendChild(createSuggestionRow('ひとことアドバイス', suggestion.message));
+
+        if (suggestion.memo) {
+          body.appendChild(createSuggestionRow('今回のタスク', suggestion.memo));
+        }
+
+        card.appendChild(header);
+        card.appendChild(body);
+        suggestionArea.appendChild(card);
+      }
+
+      function showEmptyPlaceholderIfNeeded() {
+        if (logList.children.length === 0) {
+          const empty = document.createElement('div');
+          empty.setAttribute('class', 'empty-log');
+          empty.textContent = 'まだ記録がありません。タスクを入力して「記録を残す」を押してみよう！';
+          logList.appendChild(empty);
+        }
+      }
+
+      function addLogEntry() {
+        const snapshot = buildSuggestion();
+        renderSuggestion();
+
+        const placeholder = logList.querySelector('.empty-log');
+        if (placeholder) {
+          placeholder.remove();
+        }
+
+        const item = document.createElement('div');
+        item.setAttribute('class', 'log-item d-flex justify-content-between align-items-start gap-3');
+
+        const textBox = document.createElement('div');
+
+        const meta = document.createElement('div');
+        meta.setAttribute('class', 'log-meta mb-1');
+        meta.textContent = `${snapshot.moodLabel} / ${snapshot.duration}分 / ${snapshot.drink} / ${snapshot.song}`;
+
+        const mainText = document.createElement('div');
+        mainText.setAttribute('class', 'fw-semibold');
+        mainText.style.color = '#1f2937';
+        mainText.textContent = snapshot.memo ? snapshot.memo : 'ひとことメモなし';
+
+        textBox.appendChild(meta);
+        textBox.appendChild(mainText);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.setAttribute('type', 'button');
+        deleteBtn.setAttribute('class', 'btn btn-sm btn-outline-danger');
+        deleteBtn.textContent = '削除';
+        deleteBtn.addEventListener('click', () => {
+          item.remove();
+          showEmptyPlaceholderIfNeeded();
+        });
+
+        item.appendChild(textBox);
+        item.appendChild(deleteBtn);
+        logList.prepend(item);
+
+        memoInput.value = '';
+      }
+
+      generateButton.addEventListener('click', renderSuggestion);
+      saveLogButton.addEventListener('click', addLogEntry);
+
+      memoInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          addLogEntry();
+        }
+      });
+
+      durationSelect.addEventListener('change', resetTimerToSelectedDuration);
+
+      startTimerButton.addEventListener('click', () => {
+        if (timerId !== null) {
+          return;
+        }
+        clearFinishMessage();
+        if (remainingSeconds <= 0) {
+          remainingSeconds = Number(durationSelect.value) * 60;
+        }
+        timerId = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds -= 1;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            showFinishMessage();
+          }
+        }, 1000);
+      });
+
+      pauseTimerButton.addEventListener('click', () => {
+        clearInterval(timerId);
+        timerId = null;
+      });
+
+      resetTimerButton.addEventListener('click', resetTimerToSelectedDuration);
+
+      clearLogsButton.addEventListener('click', () => {
+        logList.textContent = '';
+        showEmptyPlaceholderIfNeeded();
+      });
+
+      updateTimerDisplay();
+      renderSuggestion();
+    </script>
+  </body>
+</html>
